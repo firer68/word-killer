@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+if getattr(sys, "frozen", False):
+    # 打包为 exe 后：数据库等可写数据放在 exe 同级 data 目录，词库随 exe 一起解包
+    ROOT = Path(sys.executable).resolve().parent
+    RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", ROOT))
+else:
+    ROOT = Path(__file__).resolve().parent.parent
+    RESOURCE_ROOT = ROOT
+
 DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "focusword.db"
-WORDS_PATH = DATA_DIR / "words.json"
+WORDS_PATH = RESOURCE_ROOT / "data" / "words.json"
 EXPORT_DIR = DATA_DIR / "export"
 
 APP_NAME = "专注单词"

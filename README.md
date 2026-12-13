@@ -6,6 +6,7 @@
 - 平台形态：Windows 桌面程序，窗口按手机竖屏 440×880 设计，交互贴近安卓 App
 - 词库：ECDICT 词库构建，共 11 380 词条，四六级/考研/雅思/托福去重覆盖 10 629 词
 - 智能体：规则型「专注教练」，5 条决策规则、优先级仲裁，决策可解释、可落库、可测试
+- 免安装包：`dist/FocusWord.exe`（约 67 MB，双击即用，首次启动需解压 5~10 秒）
 
 ![首页](docs/screens/01_home.png)
 
@@ -39,7 +40,13 @@
 
 ## 2. 快速开始
 
-### 2.1 环境
+### 2.1 方式一：直接运行 exe（免安装）
+
+双击 `dist/FocusWord.exe`。首次启动会把词库解压到临时目录（约 5~10 秒），随后在 exe 同级自动生成 `data/focusword.db` 保存进度。若 Windows 提示「未知发布者」，选择「更多信息 → 仍要运行」。
+
+重新打包：双击 `build_exe.bat`（自动安装 PyInstaller，生成 `dist/FocusWord.exe`，约 1 分钟）。
+
+### 2.2 方式二：源码运行（开发调试）
 
 - Windows 10/11，Python 3.10+（开发验证版本 3.13）
 - 依赖见 `requirements.txt`。**OpenCV 必须使用 4.x**：5.x 已移除 Haar 级联分类器，人脸检测会不可用。
@@ -56,11 +63,11 @@ python main.py            # 或双击 run.bat
 python main.py --user 张三
 ```
 
-### 2.2 没有摄像头？
+### 2.3 没有摄像头？
 
 默认是摄像头模式。进入「我的 - 设置」切换为「模拟模式」，界面会出现专注度滑杆，方便答辩演示；切换为「脑电模式」则使用内置频段模拟器或外部桥接数据。摄像头打不开时程序会自动降级为模拟模式并提示，不会崩溃。
 
-### 2.3 运行测试
+### 2.4 运行测试
 
 ```powershell
 python -m unittest tests.test_core -v     # 19 个用例：词库/复习调度/智能体/闯关流程
@@ -75,6 +82,8 @@ python tools/smoke_ui.py                  # 自动走一遍界面并截图到 bu
 撕咬单词疯狂/
 ├─ main.py                  程序入口（--user 指定本地用户名）
 ├─ run.bat                  一键启动
+├─ build_exe.bat            打包为单文件 exe
+├─ dist/FocusWord.exe       免安装可执行文件（已打包）
 ├─ requirements.txt         运行依赖
 ├─ data/
 │  ├─ words.json            词库（11 380 词，含音标、释义、词库标签、词频）
@@ -227,6 +236,8 @@ python tools/build_words.py build_cache/ecdict.csv data/words.json
 
 | 问题 | 处理 |
 | --- | --- |
+| 双击 exe 后短时间没有窗口 | exe 首次启动需解压约 67 MB 内容，等待 5~10 秒即可，之后启动更快 |
+| exe 被安全软件拦截 | PyInstaller 单文件包常被误报，添加信任或改用源码运行 |
 | 启动报 `No module named cv2` | `pip install -r requirements.txt` |
 | 摄像头模式一直提示「未检测到人脸」 | 确认摄像头未被占用、光线充足、正对屏幕；或改用模拟/脑电模式 |
 | 安装依赖后摄像头仍不可用 | 检查 OpenCV 是否为 4.x：`python -c "import cv2; print(cv2.__version__)"`；5.x 需降级 |
@@ -241,7 +252,8 @@ python tools/build_words.py build_cache/ecdict.csv data/words.json
 
 | 交付物 | 位置 |
 | --- | --- |
-| 可运行程序 | `main.py` / `run.bat` |
+| 可执行程序（免安装） | `dist/FocusWord.exe` |
+| 可运行源码 | `main.py` / `run.bat`，打包脚本 `build_exe.bat` |
 | 词库 | `data/words.json` |
 | UML 源文件与图片 | `docs/uml/` |
 | 课程设计报告（16 章） | `docs/软件工程设计报告.docx` |

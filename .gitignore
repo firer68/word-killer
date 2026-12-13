@@ -8,3 +8,8 @@ data/export/
 venv/
 .idea/
 .vscode/
+build/
+*.spec
+
+# 本地打包产物（体积较大，用 build_exe.bat 重新生成）
+dist/
