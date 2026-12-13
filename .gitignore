@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build_cache/
+data/focusword.db
+data/export/
+.venv/
+venv/
+.idea/
+.vscode/

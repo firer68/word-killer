@@ -1,0 +1,4 @@
+# OpenCV 5.x 移除了 Haar 级联分类器，这里固定 4.x
+opencv-python-headless==4.10.0.84
+numpy>=1.24
+Pillow>=10.0

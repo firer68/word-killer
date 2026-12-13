@@ -1,0 +1,66 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam nodesep 18
+skinparam ranksep 26
+hide empty members
+
+package "业务核心" {
+  class GameSession {
+    +phase: String
+    +lives: int
+    +score: int
+    +reveal_memorize()
+    +answer(index)
+    +finish()
+  }
+  class Question {
+    +word: Word
+    +options: List
+    +correct_index: int
+  }
+}
+
+package "设备与智能体" {
+  abstract class FocusProvider {
+    +start()
+    +read(): FocusReading
+  }
+  class CameraFocusDetector
+  class EEGFocusDetector
+  class SimulatedFocusDetector
+  class FocusCoachAgent {
+    +evaluate(ctx): AgentDecision
+  }
+}
+
+package "数据与服务" {
+  class WordBank
+  class ReviewScheduler
+  class AchievementEngine
+  class Database
+}
+
+package "领域模型" {
+  class Word
+  class CardState
+  class FocusReading
+  class AgentDecision
+}
+
+FocusProvider <|-- CameraFocusDetector
+FocusProvider <|-- EEGFocusDetector
+FocusProvider <|-- SimulatedFocusDetector
+GameSession *-- Question
+GameSession --> WordBank
+GameSession --> ReviewScheduler
+GameSession --> FocusCoachAgent
+GameSession --> Database
+GameSession ..> AgentDecision
+FocusCoachAgent ..> AgentDecision
+CameraFocusDetector ..> FocusReading
+Database ..> CardState
+WordBank ..> Word
+@enduml

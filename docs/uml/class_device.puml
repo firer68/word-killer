@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam nodesep 20
+skinparam ranksep 30
+hide empty members
+hide circle
+
+abstract class FocusProvider {
+  +mode : String
+  +start()
+  +stop()
+  +read() : FocusReading
+}
+class CameraFocusDetector {
+  -_analyse(frame)
+  -_track_blink()
+}
+class EEGFocusDetector {
+  +set_manual(v)
+}
+class SimulatedFocusDetector
+class FocusCoachAgent {
+  +evaluate(ctx) : AgentDecision
+  +should_emit(decision, now)
+}
+class FocusReading {
+  +score : int
+  +blink_rate : float
+  +face_found : bool
+}
+class AgentDecision {
+  +rule : String
+  +allow : bool
+  +message : String
+  +priority : int
+}
+
+FocusProvider <|-- CameraFocusDetector
+FocusProvider <|-- EEGFocusDetector
+FocusProvider <|-- SimulatedFocusDetector
+FocusProvider ..> FocusReading
+FocusCoachAgent ..> AgentDecision
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam nodesep 22
+skinparam ranksep 30
+hide empty members
+
+class GameSession {
+  +phase : String
+  +lives : int
+  +score : int
+  +answered : int
+  +reveal_memorize()
+  +answer(index)
+  +use_hint()
+  +finish()
+}
+class Question {
+  +word : Word
+  +options : List
+  +correct_index : int
+}
+class WordBank {
+  +level(bank, no, size)
+  +distractors(word, bank)
+}
+class ReviewScheduler {
+  +on_correct(card)
+  +on_wrong(card)
+}
+class AchievementEngine {
+  +evaluate(db, user)
+}
+class Database {
+  +save_card()
+  +finish_session()
+  +due_cards()
+}
+class Word {
+  +word : String
+  +phonetic : String
+  +meaning : String
+  +rank : int
+}
+class CardState {
+  +stage : int
+  +due_date : String
+  +right_count : int
+  +wrong_count : int
+}
+
+GameSession *-- Question
+GameSession --> WordBank
+GameSession --> ReviewScheduler
+GameSession --> Database
+GameSession --> AchievementEngine
+WordBank ..> Word
+Question ..> Word
+ReviewScheduler ..> CardState
+Database ..> CardState
+@enduml

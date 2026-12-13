@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+
+actor "学习者" as User
+participant "GamePage" as UI
+participant "GameSession" as Session
+participant "FocusProvider" as Device
+participant "FocusCoachAgent" as Agent
+database "Database" as DB
+
+User -> UI : 进入第 N 关
+UI -> Session : 创建会话（词表 / 关卡 / 道具）
+UI -> Device : start()
+
+loop 每 120 ms
+  Device --> UI : FocusReading(score, face, blink)
+  UI -> Session : update_focus(reading)
+  Session -> Agent : evaluate(context)
+  Agent --> Session : decision(allow, action, message)
+  Session -> DB : log_decision（节流）
+  Session --> UI : decision
+  UI -> UI : 卡片明暗 / 休息提示
+end
+
+User -> UI : 点击卡片
+UI -> Session : reveal_memorize()
+alt 专注度 >= 阈值
+  Session --> UI : 允许翻面
+else 专注度不足
+  UI -> Session : try_distraction_penalty()
+  Session --> UI : lives - 1
+end
+
+User -> UI : 选择释义
+UI -> Session : answer(index)
+Session -> DB : add_answer / save_card
+Session --> UI : AnswerOutcome（对错、连击、生命）
+UI -> Session : finish()
+Session -> DB : finish_session / save_progress / bump_daily
+Session --> UI : SessionResult（星级、金币、成就）
+@enduml

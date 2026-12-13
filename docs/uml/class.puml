@@ -1,0 +1,170 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+
+package "模型层 models" {
+  class Word {
+    +word: str
+    +phonetic: str
+    +meaning: str
+    +banks: tuple
+    +rank: int
+  }
+  class UserProfile {
+    +id: int
+    +name: str
+    +focus_mode: str
+    +focus_threshold: int
+    +coins: int
+    +streak_days: int
+  }
+  class CardState {
+    +word: str
+    +stage: int
+    +due_date: str
+    +right_count: int
+    +wrong_count: int
+  }
+  class FocusReading {
+    +score: int
+    +blink_rate: float
+    +face_found: bool
+    +frame
+  }
+  class AgentContext {
+    +focus: int
+    +low_focus_seconds: float
+    +lives: int
+    +combo: int
+  }
+  class AgentDecision {
+    +rule: str
+    +action: str
+    +allow: bool
+    +rest_seconds: int
+  }
+  class SessionResult {
+    +answered: int
+    +correct: int
+    +stars: int
+    +coins: int
+  }
+}
+
+package "数据与算法" {
+  class Database {
+    +ensure_user()
+    +progress_map()
+    +save_card()
+    +due_cards()
+    +finish_session()
+    +log_decision()
+    +leaderboard()
+  }
+  class WordBank {
+    +level(bank, number, size)
+    +distractors(word, bank, n)
+    +levels_available()
+  }
+  class ReviewScheduler {
+    -intervals: tuple
+    +on_correct()
+    +on_wrong()
+    +next_due()
+  }
+  class AchievementEngine {
+    +evaluate(db, user_id)
+    +snapshot(db, user_id)
+  }
+  class StatsService {
+    +summary()
+    +trend()
+  }
+}
+
+package "专注度与智能体" {
+  abstract class FocusProvider {
+    +mode: str
+    +start()
+    +stop()
+    +read(): FocusReading
+  }
+  class CameraFocusDetector {
+    -_analyse(frame)
+    -_track_blink()
+  }
+  class EEGFocusDetector
+  class SimulatedFocusDetector
+  class FocusCoachAgent {
+    +evaluate(ctx): AgentDecision
+    -_rule_focus_gate()
+    -_rule_rest()
+    -_rule_fatigue()
+    -_rule_reward()
+  }
+}
+
+package "游戏核心" {
+  class GameSession {
+    +phase: str
+    +lives: int
+    +score: int
+    +reveal_memorize()
+    +answer(index)
+    +update_focus(reading)
+    +use_hint()
+    +use_revive()
+    +finish()
+  }
+  class Question {
+    +word: Word
+    +options: list
+    +correct_index: int
+  }
+}
+
+package "界面层 ui" {
+  class FocusWordApp {
+    +show(page)
+    +create_focus_provider()
+  }
+  class BasePage
+  class GamePage
+  class HomePage
+  class LevelMapPage
+  class ReviewPage
+  class StatsPage
+}
+
+FocusProvider <|-- CameraFocusDetector
+FocusProvider <|-- EEGFocusDetector
+FocusProvider <|-- SimulatedFocusDetector
+
+FocusWordApp *-- Database
+FocusWordApp *-- WordBank
+FocusWordApp *-- StatsService
+FocusWordApp *-- AchievementEngine
+FocusWordApp o-- BasePage
+BasePage <|-- GamePage
+BasePage <|-- HomePage
+BasePage <|-- LevelMapPage
+BasePage <|-- ReviewPage
+BasePage <|-- StatsPage
+GamePage *-- GameSession
+GameSession *-- Question
+GameSession --> WordBank
+GameSession --> ReviewScheduler
+GameSession --> FocusCoachAgent
+GameSession --> Database
+GameSession ..> AgentContext
+FocusCoachAgent ..> AgentContext
+FocusCoachAgent ..> AgentDecision
+GamePage ..> FocusProvider
+Database ..> UserProfile
+Database ..> CardState
+Database ..> SessionResult
+WordBank ..> Word
+ReviewScheduler ..> CardState
+@enduml

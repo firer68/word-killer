@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+
+participant "感知层\nFocusProvider" as Sense
+participant "会话状态\nGameSession" as State
+participant "规则库\nFocusCoachAgent" as Rules
+participant "执行层\nGamePage" as Act
+database "决策日志\nagent_log" as Log
+
+loop 每个采样周期（120 ms）
+  Sense -> State : FocusReading(score, blink, face)
+  State -> State : 更新连续低专注时长、平均专注、连击、生命值
+  State -> Rules : evaluate(AgentContext)
+  activate Rules
+
+  Rules -> Rules : R1 专注解锁\nscore >= 70 ? allow : block
+  Rules -> Rules : R2 休息干预\nlow_focus_seconds >= 12 s ?
+  Rules -> Rules : R3 人脸丢失\nface_found == false ?
+  Rules -> Rules : R4 疲劳检测\n时长 >= 8 min 且眨眼 >= 40 次/分 ?
+  Rules -> Rules : R5 结算奖励\n正确率与平均专注达标 ?
+
+  Rules -> Rules : 按 priority 选出主决策
+  Rules --> State : AgentDecision
+  deactivate Rules
+
+  State -> Log : 写入决策（同名决策 8 秒内只记一次）
+  State --> Act : decision
+  Act -> Act : 解锁/变暗卡片、弹出休息、提示道具
+end
+
+note right of Rules
+  R1 优先级 80
+  R2 优先级 100
+  R3 优先级 90
+  R4 优先级 85
+  R5 仅结算阶段触发
+end note
+@enduml

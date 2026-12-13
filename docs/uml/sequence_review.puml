@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+
+actor "学习者" as User
+participant "ReviewPage\n复习中心" as UI
+participant "GamePage" as Game
+participant "GameSession" as Session
+participant "ReviewScheduler" as Scheduler
+database "Database" as DB
+
+User -> UI : 打开复习中心
+UI -> DB : due_cards(user_id)
+DB --> UI : 到期卡片（due_date <= 今天）
+UI --> User : 展示到期词、逾期天数、阶段
+
+User -> UI : 开始复习
+UI -> Game : 创建 kind=\"review\" 会话
+Game -> Session : 初始化（无记忆阶段，直接测试）
+Session -> DB : create_session(kind=review)
+
+loop 每个到期词
+  User -> Session : answer(index)
+  alt 答对
+    Session -> Scheduler : on_correct(card)
+    Scheduler --> Session : stage + 1，due = 今天 + 1/2/4/7/15/30
+  else 答错
+    Session -> Scheduler : on_wrong(card)
+    Scheduler --> Session : stage = 0，due = 明天
+    Session -> Session : 重新入队（最多 2 次）
+  end
+  Session -> DB : save_card(card)
+end
+
+Session -> DB : finish_session(), bump_daily()
+Session --> Game : SessionResult
+Game --> UI : 复习结算
+UI --> User : 正确率 / 平均专注 / 下次复习时间
+@enduml

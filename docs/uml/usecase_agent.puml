@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam nodesep 20
+skinparam ranksep 70
+
+actor "摄像头 / 脑电设备" as Device
+actor "专注教练智能体" as Agent
+
+rectangle "专注度感知与智能决策" {
+  usecase "采集专注度（人脸朝向/眨眼/脑电）" as UC11
+  usecase "判定卡片是否可点击" as UC12
+  usecase "给出休息/道具/节奏建议" as UC13
+  usecase "安排遗忘曲线复习" as UC14
+}
+
+Device --> UC11
+UC11 --> UC12
+UC12 --> UC13
+Agent --> UC13
+Agent --> UC14
+@enduml
