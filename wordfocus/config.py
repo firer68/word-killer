@@ -16,6 +16,7 @@ else:
 DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "focusword.db"
 WORDS_PATH = RESOURCE_ROOT / "data" / "words.json"
+ASSET_DIR = RESOURCE_ROOT / "assets"
 EXPORT_DIR = DATA_DIR / "export"
 
 APP_NAME = "专注单词"

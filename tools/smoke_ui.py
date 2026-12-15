@@ -34,8 +34,6 @@ def shot(app: FocusWordApp, name: str) -> None:
     import ctypes
     from ctypes import wintypes
 
-    app.lift()
-    app.attributes("-topmost", True)
     for _ in range(3):
         app.update()
         time.sleep(0.15)
@@ -44,7 +42,6 @@ def shot(app: FocusWordApp, name: str) -> None:
     ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
     image = ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom))
     image.save(SHOTS / f"{name}.png")
-    app.attributes("-topmost", False)
     print("saved", name, image.size)
 
 
@@ -52,6 +49,7 @@ def main() -> None:
     app = FocusWordApp(user_name="演示员")
     app.db.update_user(app.user.id, focus_mode="simulated", focus_threshold=70)
     app.refresh_user()
+    app.attributes("-topmost", True)   # 截图时保持窗口可见；后创建的特效窗口仍在其上方
     pump(app, 0.8)
     shot(app, "01_home")
 
@@ -60,8 +58,10 @@ def main() -> None:
 
     app.show("game", bank="cet4", level_no=1, kind="level")
     page = app.current_page
+    pump(app, 0.45)
+    shot(app, "03_intro")
     page.provider.set_manual(88)
-    pump(app, 0.6)
+    pump(app, 1.8)
     shot(app, "03_game_memorize")
 
     page._flip_card()
@@ -86,6 +86,14 @@ def main() -> None:
         pump(app, 0.4)
         shot(app, "06_game_feedback")
         page._continue()
+        pump(app, 0.2)
+        # 答对一题，截取攻击特效（等特效完整播放后再继续）
+        if page.session.phase == "quiz" and page.session.question is not None:
+            page._choose(page.session.question.correct_index)
+            pump(app, 0.32)
+            shot(app, "06b_battle")
+            pump(app, 1.0)
+            page._continue()
 
     # 其余流程自动完成（记忆阶段翻卡、测试阶段答对）
     guard = 0
@@ -99,14 +107,16 @@ def main() -> None:
             pump(app, 0.08)
         elif page.session.phase == "quiz" and page.session.question is not None:
             page._choose(page.session.question.correct_index)
-            pump(app, 0.08)
+            pump(app, 1.15)          # 等待本次攻击特效完整播放
             if page.session.phase == "failed":
                 break
             page._continue()
             pump(app, 0.05)
         else:
             break
-    pump(app, 0.6)
+    pump(app, 1.8)
+    shot(app, "07b_outro")
+    pump(app, 1.6)
     shot(app, "07_game_result")
 
     app.show("stats")

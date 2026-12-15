@@ -13,6 +13,7 @@ from ...game import GameSession
 from ...models import AnswerOutcome, FocusReading
 from .. import theme
 from ..base import BasePage
+from ..effects import EffectPlayer
 from ..theme import ACCENT, BG, DANGER, DIM, GOLD, INK, LINE, MUTED, PAPER, SOFT
 from ..widgets import CanvasButton, Hearts, ProgressBar
 
@@ -61,6 +62,9 @@ class GamePage(BasePage):
         )
         self._build_layout(title)
         self._render_stage()
+        self.fx = EffectPlayer(self.app)
+        if self.kind == "level":
+            self.after(120, self.fx.intro)
         if fallback:
             self.after(400, lambda: self.app.toast(f"{fallback}，已切换为模拟模式", 3200))
         self._poll_focus()
@@ -407,6 +411,8 @@ class GamePage(BasePage):
         outcome = self.session.answer(index)
         if outcome is None:
             return
+        if outcome.correct:
+            self.fx.battle()
         self._feedback = outcome
         self.hearts.set_lives(self.session.lives)
         if self.session.phase == "failed":
@@ -546,6 +552,11 @@ class GamePage(BasePage):
         CanvasButton(wrap, "返回关卡地图" if self.kind == "level" else "返回首页",
                      lambda: self.app.show("levels" if self.kind == "level" else "home"),
                      width=368, height=42, fill="#EFECE4", fg=INK).pack(pady=3)
+        self.after(240, self._play_outro)
+
+    def _play_outro(self) -> None:
+        if not self._destroyed:
+            self.fx.outro()
 
     def _settlement_note(self, result) -> str:
         if result.avg_focus >= 85:
@@ -621,6 +632,8 @@ class GamePage(BasePage):
 
     def destroy(self) -> None:
         self._destroyed = True
+        if getattr(self, "fx", None) is not None:
+            self.fx.close_all()
         if self._after_id:
             try:
                 self.after_cancel(self._after_id)
