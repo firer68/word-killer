@@ -274,6 +274,17 @@ class EffectPlayer:
         self._current = None
         self._pump()
 
+    def cancel(self) -> None:
+        """立刻结束当前特效并清空队列（如失败后选择复活时），不关闭播放器。"""
+        self._queue.clear()
+        if self._current is not None:
+            self._current.on_done = None
+            try:
+                self._current.close()
+            except Exception:
+                pass
+            self._current = None
+
     def close_all(self) -> None:
         self._closed = True
         self._queue.clear()

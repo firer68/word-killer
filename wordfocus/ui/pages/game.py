@@ -490,9 +490,11 @@ class GamePage(BasePage):
                      fill="#EFECE4", fg=INK).pack(pady=4)
         tk.Label(box, text="复活后可继续当前关卡，每关限一次",
                  bg=BG, fg=MUTED, font=theme.font(8)).pack(pady=(8, 0))
+        self.after(240, self._play_outro)
 
     def _revive(self) -> None:
         if self.session.use_revive():
+            self.fx.cancel()
             self._feedback = None
             self._render_stage()
             self.app.toast("已复活，继续加油")
