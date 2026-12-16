@@ -14,6 +14,7 @@ from typing import Callable, Optional
 from PIL import Image, ImageTk
 
 from ..config import ASSET_DIR
+from .audio import play as play_effect, stop as stop_effect
 
 KEY_COLOR = "#010203"
 _image_cache: dict[str, Image.Image] = {}
@@ -268,6 +269,7 @@ class EffectPlayer:
         if getattr(effect, "closed", False):
             self._finished()
             return
+        play_effect(kind, self.app)
         self._current = effect
 
     def _finished(self) -> None:
@@ -277,6 +279,7 @@ class EffectPlayer:
     def cancel(self) -> None:
         """立刻结束当前特效并清空队列（如失败后选择复活时），不关闭播放器。"""
         self._queue.clear()
+        stop_effect()
         if self._current is not None:
             self._current.on_done = None
             try:
@@ -288,6 +291,7 @@ class EffectPlayer:
     def close_all(self) -> None:
         self._closed = True
         self._queue.clear()
+        stop_effect()
         if self._current is not None:
             self._current.on_done = None
             try:
