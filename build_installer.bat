@@ -2,8 +2,8 @@
 chcp 65001 >nul
 cd /d %~dp0
 
-if not exist "dist\FocusWord.exe" (
-    echo 未找到 dist\FocusWord.exe，请先运行 build_exe.bat
+if not exist "dist\FocusWord\FocusWord.exe" (
+    echo 未找到 dist\FocusWord\FocusWord.exe，请先运行 build_exe.bat
     pause
     exit /b 1
 )

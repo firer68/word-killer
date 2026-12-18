@@ -6,7 +6,7 @@
 - 平台形态：Windows 桌面程序，窗口按手机竖屏 440×880 设计，交互贴近安卓 App
 - 词库：ECDICT 词库构建，共 11 380 词条，四六级/考研/雅思/托福去重覆盖 10 629 词
 - 智能体：规则型「专注教练」，5 条决策规则、优先级仲裁，决策可解释、可落库、可测试
-- 免安装包：`dist/FocusWord.exe`（约 69 MB，双击即用，首次启动需解压 5~10 秒）
+- 目录版：`dist\FocusWord\`（约 179 MB，含 `FocusWord.exe` 与 `_internal` 运行库，整个文件夹一起拷贝运行）
 
 ![首页](docs/screens/01_home.png)
 
@@ -41,11 +41,11 @@
 
 ## 2. 快速开始
 
-### 2.1 方式一：直接运行 exe（免安装）
+### 2.1 方式一：直接运行目录版（免安装）
 
-双击 `dist/FocusWord.exe`。首次启动会把词库解压到临时目录（约 5~10 秒），随后在 exe 同级自动生成 `data/focusword.db` 保存进度。若 Windows 提示「未知发布者」，选择「更多信息 → 仍要运行」。
+双击 `dist\FocusWord\FocusWord.exe`。整个 `FocusWord` 文件夹要一起拷贝，不能只拷 exe（`_internal` 里是运行库）；启动无需解压，进度保存在文件夹内自动生成的 `data\focusword.db`。若 Windows 提示「未知发布者」，选择「更多信息 → 仍要运行」。
 
-重新打包：双击 `build_exe.bat`（自动安装 PyInstaller，生成 `dist/FocusWord.exe`，约 1 分钟）。
+重新打包：双击 `build_exe.bat`（自动安装 PyInstaller，生成 `dist\FocusWord\FocusWord.exe`，约 1 分钟）。
 
 需要安装版时，运行 `dist\FocusWord_Setup_1.0.0.exe`：默认安装到 `%LOCALAPPDATA%\Programs\FocusWord`，安装过程中可自行选择目录（需有写入权限，进度数据库会保存在该目录的 `data` 下）；无需管理员权限，自动创建开始菜单/桌面快捷方式，并附带 README、设计报告和 UML 图。
 
@@ -85,10 +85,10 @@ python tools/smoke_ui.py                  # 自动走一遍界面并截图到 bu
 撕咬单词疯狂/
 ├─ main.py                  程序入口（--user 指定本地用户名）
 ├─ run.bat                  一键启动
-├─ build_exe.bat            打包为单文件 exe
+├─ build_exe.bat            打包为目录版 exe
 ├─ build_installer.bat      生成 Windows 安装包（需 Inno Setup）
 ├─ installer/               Inno Setup 脚本与简体中文语言文件
-├─ dist/FocusWord.exe       免安装可执行文件（已打包）
+├─ dist/FocusWord/          目录版程序（FocusWord.exe + _internal）
 ├─ requirements.txt         运行依赖
 ├─ data/
 │  ├─ words.json            词库（11 380 词，含音标、释义、词库标签、词频）
@@ -243,8 +243,8 @@ python tools/build_words.py build_cache/ecdict.csv data/words.json
 
 | 问题 | 处理 |
 | --- | --- |
-| 双击 exe 后短时间没有窗口 | exe 首次启动需解压约 69 MB 内容，等待 5~10 秒即可，之后启动更快 |
-| exe 被安全软件拦截 | PyInstaller 单文件包常被误报，添加信任或改用源码运行 |
+| 双击 exe 没反应或提示缺少文件 | 目录版必须整个 FocusWord 文件夹一起拷贝，单独拷 exe 无法运行（依赖在 `_internal` 中） |
+| exe 被安全软件拦截 | PyInstaller 打包的程序常被误报，添加信任或改用源码运行 |
 | 启动报 `No module named cv2` | `pip install -r requirements.txt` |
 | 报 `module 'cv2' has no attribute 'CascadeClassifier'` | 环境里装了 OpenCV 5.x：`pip uninstall opencv-python` 后再装 `opencv-python-headless==4.10.0.84` |
 | 摄像头模式一直提示「未检测到人脸」 | 确认摄像头未被占用、光线充足、正对屏幕；或改用模拟/脑电模式 |
@@ -260,7 +260,7 @@ python tools/build_words.py build_cache/ecdict.csv data/words.json
 
 | 交付物 | 位置 |
 | --- | --- |
-| 可执行程序（免安装） | `dist/FocusWord.exe` |
+| 可执行程序（目录版） | `dist\FocusWord\FocusWord.exe`（整个 FocusWord 文件夹一起拷贝） |
 | Windows 安装包 | `dist/FocusWord_Setup_1.0.0.exe` |
 | 可运行源码 | `main.py` / `run.bat`，打包脚本 `build_exe.bat` |
 | 词库 | `data/words.json` |
