@@ -154,6 +154,10 @@ class FocusWordApp(tk.Tk):
             fallback = str(exc)
             provider = SimulatedFocusDetector()
             provider.start()
+        except Exception as exc:      # 设备/驱动异常也不能阻塞进入关卡
+            fallback = f"摄像头不可用，已切换模拟模式：{exc}"
+            provider = SimulatedFocusDetector()
+            provider.start()
         self.detector = provider
         return provider, fallback
 
