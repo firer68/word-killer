@@ -14,7 +14,7 @@ AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={localappdata}\Programs\FocusWord
 DefaultGroupName={#MyAppName}
-DisableDirPage=yes
+DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
@@ -48,3 +48,39 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "立即运行 {#MyAppName}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+{ 安装目录需要可写：程序会把进度数据库保存在安装目录的 data 子目录下。 }
+function CanWriteToDir(const Dir: string): Boolean;
+var
+  TempFile: string;
+  Stream: TFileStream;
+begin
+  Result := False;
+  TempFile := AddBackslash(Dir) + '.focusword_write_test.tmp';
+  try
+    Stream := TFileStream.Create(TempFile, fmCreate);
+    Stream.Free();
+    Result := True;
+  except
+    Result := False;
+  end;
+  if Result then
+    DeleteFile(TempFile);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if CurPageID = wpSelectDir then
+  begin
+    if not DirExists(WizardDirValue) then
+      ForceDirectories(WizardDirValue);
+    if not CanWriteToDir(WizardDirValue) then
+    begin
+      MsgBox('当前目录没有写入权限，程序无法保存学习进度。' + #13#10 +
+             '请选择其他目录，或使用默认的用户目录。', mbError, MB_OK);
+      Result := False;
+    end;
+  end;
+end;

@@ -47,7 +47,7 @@
 
 重新打包：双击 `build_exe.bat`（自动安装 PyInstaller，生成 `dist/FocusWord.exe`，约 1 分钟）。
 
-需要安装版时，运行 `dist\FocusWord_Setup_1.0.0.exe`：按当前用户安装到 `%LOCALAPPDATA%\Programs\FocusWord`，无需管理员权限，自动创建开始菜单/桌面快捷方式，并附带 README、设计报告和 UML 图。
+需要安装版时，运行 `dist\FocusWord_Setup_1.0.0.exe`：默认安装到 `%LOCALAPPDATA%\Programs\FocusWord`，安装过程中可自行选择目录（需有写入权限，进度数据库会保存在该目录的 `data` 下）；无需管理员权限，自动创建开始菜单/桌面快捷方式，并附带 README、设计报告和 UML 图。
 
 ### 2.2 方式二：源码运行（开发调试）
 
