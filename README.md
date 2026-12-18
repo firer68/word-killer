@@ -47,6 +47,8 @@
 
 重新打包：双击 `build_exe.bat`（自动安装 PyInstaller，生成 `dist/FocusWord.exe`，约 1 分钟）。
 
+需要安装版时，运行 `dist\FocusWord_Setup_1.0.0.exe`：按当前用户安装到 `%LOCALAPPDATA%\Programs\FocusWord`，无需管理员权限，自动创建开始菜单/桌面快捷方式，并附带 README、设计报告和 UML 图。
+
 ### 2.2 方式二：源码运行（开发调试）
 
 - Windows 10/11，Python 3.10+（开发验证版本 3.13）
@@ -84,6 +86,8 @@ python tools/smoke_ui.py                  # 自动走一遍界面并截图到 bu
 ├─ main.py                  程序入口（--user 指定本地用户名）
 ├─ run.bat                  一键启动
 ├─ build_exe.bat            打包为单文件 exe
+├─ build_installer.bat      生成 Windows 安装包（需 Inno Setup）
+├─ installer/               Inno Setup 脚本与简体中文语言文件
 ├─ dist/FocusWord.exe       免安装可执行文件（已打包）
 ├─ requirements.txt         运行依赖
 ├─ data/
@@ -257,6 +261,7 @@ python tools/build_words.py build_cache/ecdict.csv data/words.json
 | 交付物 | 位置 |
 | --- | --- |
 | 可执行程序（免安装） | `dist/FocusWord.exe` |
+| Windows 安装包 | `dist/FocusWord_Setup_1.0.0.exe` |
 | 可运行源码 | `main.py` / `run.bat`，打包脚本 `build_exe.bat` |
 | 词库 | `data/words.json` |
 | UML 源文件与图片 | `docs/uml/` |
