@@ -9,6 +9,7 @@ from tkinter import messagebox
 
 from ...config import APP_NAME, APP_VERSION, DATA_DIR
 from .. import theme
+from ..audio import set_bgm_enabled
 from ..base import BasePage
 from ..theme import ACCENT, BG, DANGER, INK, LINE, MUTED, PAPER, SOFT
 from ..widgets import CanvasButton, ScrollFrame
@@ -169,6 +170,7 @@ class SettingsPage(BasePage):
     def _set_sound(self, value: bool) -> None:
         self.app.db.update_user(self.app.user.id, sound=bool(value))
         self.app.refresh_user()
+        set_bgm_enabled(self.app, bool(value))
 
     def _test_notify(self) -> None:
         due = self.app.db.due_count(self.app.user.id)

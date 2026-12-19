@@ -118,9 +118,9 @@ class HomePage(BasePage):
         quick.pack(fill="x", padx=20, pady=(10, 6))
         entries = [
             ("复习中心", f"{summary['due']}", lambda: self.app.show("review")),
+            ("单词陪练", "离线", lambda: self.app.show("chat")),
             ("成就", f"{self.app.db.unlocked_achievements(user.id)}/10",
              lambda: self.app.show("achievements")),
-            ("排行榜", "好友 · 全局", lambda: self.app.show("ranking")),
         ]
         for idx, (title, hint, action) in enumerate(entries):
             box = tk.Frame(quick, bg=PAPER, highlightbackground=LINE, highlightthickness=1,

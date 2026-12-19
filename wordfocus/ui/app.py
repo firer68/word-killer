@@ -19,11 +19,13 @@ from ..scheduler import ReviewScheduler
 from ..stats import StatsService
 from ..wordbank import WordBank
 from . import theme
+from .audio import start_bgm as start_background_music, stop_bgm as stop_background_music
 from .theme import BG, INK, MUTED, PAPER, ACCENT, LINE
 
 NAV_ITEMS = (
     ("home", "首页"),
     ("levels", "关卡"),
+    ("chat", "陪练"),
     ("review", "复习"),
     ("stats", "统计"),
     ("profile", "我的"),
@@ -74,6 +76,7 @@ class FocusWordApp(tk.Tk):
         self.db = Database()
         self.user = self.db.ensure_user(user_name)
         self.db.init_inventory(self.user.id)
+        start_background_music(self)
         self.bank = WordBank()
         self.stats = StatsService(self.db)
         self.scheduler = ReviewScheduler()
@@ -101,6 +104,7 @@ class FocusWordApp(tk.Tk):
 
     def show(self, name: str, **kwargs) -> None:
         from .pages.achievements import AchievementsPage
+        from .pages.chat import ChatPage
         from .pages.game import GamePage
         from .pages.home import HomePage
         from .pages.levels import LevelMapPage
@@ -114,7 +118,7 @@ class FocusWordApp(tk.Tk):
             "home": HomePage, "levels": LevelMapPage, "review": ReviewPage,
             "stats": StatsPage, "profile": ProfilePage, "game": GamePage,
             "achievements": AchievementsPage, "ranking": RankingPage,
-            "settings": SettingsPage,
+            "settings": SettingsPage, "chat": ChatPage,
         }
         if name not in pages:
             raise KeyError(f"未知页面: {name}")
@@ -248,6 +252,7 @@ class FocusWordApp(tk.Tk):
 
     def _on_close(self) -> None:
         self.stop_focus()
+        stop_background_music()
         try:
             self.db.close()
         finally:
