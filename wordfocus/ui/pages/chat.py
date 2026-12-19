@@ -39,15 +39,9 @@ class ChatPage(BasePage):
             chip.configure(cursor="hand2")
             chip.bind("<Button-1>", lambda _e, t=command: self._send(t))
 
-        # 聊天记录区
-        self.scroll = ScrollFrame(self, height=560)
-        self.scroll.pack(fill="both", expand=True)
-        self.thread = self.scroll.inner
-        self.thread.configure(padx=4, pady=6)
-
-        # 输入区
+        # 输入区：必须先 pack 到底部占住位置，否则会被 expand 的滚动区挤出可视区
         bar = tk.Frame(self, bg=PAPER, highlightbackground=LINE, highlightthickness=1)
-        bar.pack(fill="x", side="bottom", padx=16, pady=(6, 14))
+        bar.pack(fill="x", side="bottom", padx=16, pady=(6, 16))
         row = tk.Frame(bar, bg=PAPER)
         row.pack(fill="x", padx=8, pady=8)
         send = tk.Label(row, text="发送", bg=ACCENT, fg="#FFFFFF",
@@ -60,6 +54,12 @@ class ChatPage(BasePage):
                               bd=0, highlightthickness=0, insertbackground=ACCENT)
         self.entry.pack(side="left", fill="x", expand=True, padx=(4, 8))
         self.entry.bind("<Return>", lambda _e: self._on_send())
+
+        # 聊天记录区：填充输入区上方的剩余空间
+        self.scroll = ScrollFrame(self, height=560)
+        self.scroll.pack(fill="both", expand=True)
+        self.thread = self.scroll.inner
+        self.thread.configure(padx=4, pady=6)
 
         self._greet()
 
