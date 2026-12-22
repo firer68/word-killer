@@ -254,7 +254,7 @@ def cover(doc: Document) -> None:
         ("技术路线", "Python 3.13 + Tkinter + OpenCV + SQLite"),
         ("姓名 / 学号", "史泽生  202500601007"),
         ("班级", "物联网一班"),
-        ("指导教师", "（待补）"),
+        ("指导教师", "张金勇"),
     ]
     tbl = doc.add_table(rows=0, cols=2)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
