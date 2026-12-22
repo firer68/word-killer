@@ -9,9 +9,14 @@
 
 from __future__ import annotations
 
+import os
+import shutil
+import sys
+import tempfile
 import threading
 import time
 from collections import deque
+from pathlib import Path
 from typing import Optional
 
 import cv2
@@ -19,6 +24,55 @@ import numpy as np
 
 from ..models import FocusReading
 from .base import FocusProvider, FocusUnavailable
+
+
+_MODEL_CACHE: dict[str, str] = {}
+
+
+def _model_source(name: str) -> Optional[Path]:
+    """按优先级查找级联模型：cv2 自带 → 打包目录 → assets。"""
+    roots: list[Path] = []
+    try:
+        roots.append(Path(cv2.data.haarcascades))
+    except Exception:
+        pass
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        roots.append(Path(meipass) / "cv2" / "data")
+    roots.append(Path(__file__).resolve().parents[2] / "assets")
+    for root in roots:
+        path = root / name
+        if path.exists():
+            return path
+    return None
+
+
+def _ensure_ascii(path: Path) -> str:
+    """OpenCV 的 CascadeClassifier 打不开中文路径，先复制到纯英文目录。"""
+    if str(path).isascii():
+        return str(path)
+    key = path.name
+    if key in _MODEL_CACHE:
+        return _MODEL_CACHE[key]
+    for base in (os.environ.get("LOCALAPPDATA"), os.environ.get("PROGRAMDATA"),
+                 tempfile.gettempdir()):
+        if not base or not str(base).isascii():
+            continue
+        target = Path(base) / "FocusWord" / "models" / path.name
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if not target.exists() or target.stat().st_size != path.stat().st_size:
+                shutil.copyfile(path, target)
+            _MODEL_CACHE[key] = str(target)
+            return str(target)
+        except OSError:
+            continue
+    return str(path)
+
+
+def _model_path(name: str) -> str:
+    source = _model_source(name)
+    return _ensure_ascii(source) if source is not None else ""
 
 
 def _clamp(value: float, low: float = 0.0, high: float = 100.0) -> float:
@@ -50,11 +104,13 @@ class CameraFocusDetector(FocusProvider):
     def start(self) -> None:
         if self._running:
             return
-        base = cv2.data.haarcascades
-        self._face = cv2.CascadeClassifier(base + "haarcascade_frontalface_default.xml")
-        self._eye = cv2.CascadeClassifier(base + "haarcascade_eye.xml")
+        self._face = cv2.CascadeClassifier(
+            _model_path("haarcascade_frontalface_default.xml"))
+        self._eye = cv2.CascadeClassifier(_model_path("haarcascade_eye.xml"))
         if self._face.empty():
-            raise FocusUnavailable("人脸检测模型加载失败")
+            raise FocusUnavailable(
+                "人脸检测模型加载失败：请检查程序是否放在中文路径下，"
+                "建议使用安装版或把程序移动到英文目录")
         cap = cv2.VideoCapture(self.index, cv2.CAP_DSHOW)
         if not cap.isOpened():
             cap.release()

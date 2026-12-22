@@ -36,7 +36,7 @@ Name: "chinesesimp"; MessagesFile: "ChineseSimplified.isl"
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："
 
 [Files]
-Source: "..\dist\FocusWord\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\FocusWord\*"; DestDir: "{app}"; Excludes: "data\*.db"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "..\docs\软件工程设计报告.docx"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\docs\uml\*"; DestDir: "{app}\docs\uml"; Flags: ignoreversion recursesubdirs
