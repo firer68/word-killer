@@ -46,7 +46,7 @@ def shot(app, name: str) -> None:
 def main() -> None:
     app = FocusWordApp(user_name="演示员")
     app.attributes("-topmost", True)
-    pump(app, 0.6)
+    pump(app, 4.0)      # 等启动时的复习提醒浮层消失，截图更干净
     app.show("chat")
     pump(app, 0.5)
     shot(app, "20_chat_init")
