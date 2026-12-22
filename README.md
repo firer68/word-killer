@@ -256,19 +256,4 @@ python tools/build_words.py build_cache/ecdict.csv data/words.json
 
 ---
 
-## 10. 交付物
-
-| 交付物 | 位置 |
-| --- | --- |
-| 可执行程序（目录版） | `dist\FocusWord\FocusWord.exe`（整个 FocusWord 文件夹一起拷贝） |
-| Windows 安装包 | `dist/FocusWord_Setup_1.0.0.exe` |
-| 可运行源码 | `main.py` / `run.bat`，打包脚本 `build_exe.bat` |
-| 词库 | `data/words.json` |
-| UML 源文件与图片 | `docs/uml/` |
-| 课程设计报告（16 章） | `docs/软件工程设计报告.docx` |
-| 3 分钟演示视频（字幕 + 配乐） | `docs/演示视频.mp4`（可用 `tools/record_demo.py` 重新录制） |
-| 界面截图 | `docs/screens/` |
-| 单元测试 | `tests/test_core.py` |
-| 构建与渲染脚本 | `tools/` |
-
-词库来源：ECDICT（MIT License）。本项目仅用于课程学习。
+词库来源：ECDICT（MIT License）。
