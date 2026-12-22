@@ -266,6 +266,7 @@ python tools/build_words.py build_cache/ecdict.csv data/words.json
 | 词库 | `data/words.json` |
 | UML 源文件与图片 | `docs/uml/` |
 | 课程设计报告（16 章） | `docs/软件工程设计报告.docx` |
+| 3 分钟演示视频（字幕 + 配乐） | `docs/演示视频.mp4`（可用 `tools/record_demo.py` 重新录制） |
 | 界面截图 | `docs/screens/` |
 | 单元测试 | `tests/test_core.py` |
 | 构建与渲染脚本 | `tools/` |
