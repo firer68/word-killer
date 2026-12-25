@@ -119,9 +119,13 @@ python tools/smoke_ui.py                  # 自动走一遍界面并截图到 bu
 ├─ docs/
 │  ├─ uml/                  用例图、类图、顺序图（.puml 源文件 + .png）
 │  ├─ screens/              界面截图
-│  └─ 软件工程设计报告.docx  课程设计报告（16 章）
+│  ├─ 软件工程设计报告.docx  按学校模板撰写（任务描述/代码实现/运行结果/实验体会）
+│  ├─ 软件工程设计报告.pdf   报告 PDF 版
+│  └─ 第7组 基于专注度的单词记忆闯关游戏-团队汇报.pptx   答辩用团队汇报
 ├─ tools/
 │  ├─ build_words.py        从 ECDICT 构建 words.json
+│  ├─ build_report.py       按模板生成课程设计报告
+│  ├─ build_ppt.py          生成团队汇报 PPT
 │  ├─ render_uml.py         渲染 .puml 为 PNG
 │  └─ smoke_ui.py           界面冒烟测试 + 截图
 └─ tests/test_core.py       单元测试
